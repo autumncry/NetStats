@@ -4,6 +4,7 @@ All notable changes to NetStats will be documented in this file.
 
 ## v2.02 (2.0.2) — Unreleased
 
+- Pause weather shortcuts offline and during sleep. Wait for a stable network after waking and back off after failures to prevent repeated notifications.
 - Check for signed updates in About and opt into background checks and downloads. The disk image includes a bilingual first-launch guide.
 - Pin the expanded screen-top card across page changes. Its collapsed handle gives way to the expanded card without an extra material strip.
 - Restore the Calendar settings window after the macOS access prompt.
