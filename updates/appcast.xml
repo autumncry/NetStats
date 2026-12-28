@@ -1,12 +1,50 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
 --><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
-  <channel>
-    <title>NetStats</title>
-    <link>https://github.com/autumncry/netstats/releases</link>
-    <description>NetStats stable updates</description>
-  </channel>
+    <channel>
+        <title>NetStats</title>
+        <item>
+            <title>2.0.2</title>
+            <pubDate>Mon, 28 Dec 2026 14:13:48 +0800</pubDate>
+            <link>https://github.com/autumncry/netstats</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/autumncry/netstats/releases/tag/v2.02</sparkle:fullReleaseNotesLink>
+            <sparkle:version>33</sparkle:version>
+            <sparkle:shortVersionString>2.0.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# NetStats v2.02
+
+应用版本 **2.0.2** · 构建 **33** · macOS **14+** · Apple 芯片与 Intel
+
+[下载 NetStats-2.0.2.zip](https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip) · [SHA-256 校验文件](https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip.sha256)
+
+压缩包中的应用已使用 Developer ID 签名并通过 Apple 公证。退出旧版，双击 ZIP 解压，将 NetStats.app 拖入“应用程序”并打开。原有设置、剪切板历史和暂存架数据会保留。
+
+## 本次更新
+
+- **应用内更新**　安装本版后，在“设置 → 关于”检查更新，也可选择自动检查或后台下载。两项默认关闭。从 v2.01 或更早版本升级需要先手动安装一次。
+- **屏顶卡片**　点击图钉可固定卡片，切换到其他应用时继续查看。双指横向滑动可逐页切换功能。没有刘海的显示器可以使用顶栏入口。
+- **天气与日历**　离线和睡眠时暂停天气快捷指令，网络稳定后再恢复。连续失败时延长重试间隔。日历授权完成后会回到原来的设置窗口。
+- **设备与监控**　设备卡片显示交换内存的已用量和当前分配量，补齐磁盘读写信息。Terminal 详情改用深炭灰与暖橙配色，可滚动查看进程和历史。
+- **启动与退出**　设置中可以开启登录自启。在 macOS 27 上右键点击菜单栏图标，可查看指标或退出应用。
+
+[中文预览](https://github.com/autumncry/netstats/blob/v2.02/assets/screenshots/v2.02/terminal-zh.png) · [屏顶交互指南](https://github.com/autumncry/netstats/blob/v2.02/docs/notch-hover.md)
+
+## English
+
+Quit NetStats, unzip the download, and move NetStats.app to Applications. The universal app is signed with Developer ID and notarized by Apple. Your settings, clipboard history and shelf remain on your Mac.
+
+- Check for signed updates in Settings → About. Automatic checks and downloads are optional. Users of v2.01 and earlier need to install this version manually.
+- Pin the top card, swipe between pages with two fingers, and use the top bar on displays without a notch.
+- Weather pauses offline and during sleep. Calendar settings regain focus after the permission prompt.
+- Check swap usage and disk activity on the Device card. Scroll through the redesigned Terminal details for history and processes.
+- Enable launch at login in Settings. On macOS 27, right-click the menu-bar icon for status metrics or to quit.
+
+[English preview](https://github.com/autumncry/netstats/blob/v2.02/assets/screenshots/v2.02/terminal-en.png)
+]]></description>
+            <enclosure url="https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip" length="4589407" type="application/octet-stream" sparkle:edSignature="mamc/4O418BgjF82jo+IhubTtXOvUolfskYkGTYfMOHB3ik7M4UzCfEVE0QA0pbrD74pY7Ca8DTrs73+0jImBw=="></enclosure>
+        </item>
+    </channel>
 </rss><!-- sparkle-signatures:
-edSignature: Nql0uZ7hDR7qFE39DoVZBC8cJq4LcZREg7ll08szvlafKwKJ78xjXMbz8nBhwbzcHrqDVhO4EzksZtA0nTQiCQ==
-length: 557
+edSignature: yYa28VtHVJhIuRaR0X3bPalD4zKFx3j7BCvExF65kLre8tosTtaGZwae5Gwcf2GFk7u7zaKbDFkN0uoxUld7DQ==
+length: 3943
 -->
