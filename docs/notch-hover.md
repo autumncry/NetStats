@@ -2,7 +2,7 @@
 
 菜单栏与屏顶入口共用同一套六功能卡片。点击齿轮打开独立设置窗口，分别启用网络、设备、日历、天气、剪切板、暂存架。初始启用网络、设备、暂存架；其他功能需要主动启用和配置。关闭当前功能后切到首个可用项，全关时显示设置引导。
 
-下述自动顶栏、双指切页、登录自启和关于页属于 v2.02（2.0.2）待发布更新；现有 v2.01 下载包不包含这些改动。详见 [v2.02 更新说明](release-notes/v2.02.md)。
+v2.02（2.0.2）新增自动顶栏、双指切页、登录自启和关于页。详见 [v2.02 更新说明](release-notes/v2.02.md)。
 
 ## 使用
 
@@ -51,7 +51,7 @@ Codex Run动作使用同一脚本。开发bundle仅作本机临时签名，未�
 
 Both entrances use one360pt adaptive glass card, shared feature switches and services. The Dock switches Network, Device, Calendar, Weather, Clipboard and Shelf by click. Network, Device and Shelf start enabled. In Device, the memory row shows used / currently allocated `swap`. Settings → Display & Monitoring explains both values. The optional physical-notch entrance uses1-second hover,300ms exit grace and500ms valid-file drag dwell. Editing, owned popovers and dragging keep the card open. Passive navigation never activates the app; explicit text input can make the panel key but never main.
 
-The pending v2.02 (2.0.2) update adds horizontal two-finger paging, Automatic/Notch/Top bar modes, system-backed launch at login, and About. Automatic uses the built-in physical notch when available and otherwise places a clickable strip below the primary screen's menu bar. Paging skips disabled features, stops at the ends, and preserves vertical scrolling and editing. These changes are not in the v2.01 download. See the [v2.02 notes](release-notes/v2.02.md).
+The v2.02 (2.0.2) update adds horizontal two-finger paging, Automatic/Notch/Top bar modes, system-backed launch at login, and About. Automatic uses the built-in physical notch when available and otherwise places a clickable strip below the primary screen's menu bar. Paging skips disabled features, stops at the ends, and preserves vertical scrolling and editing. See the [v2.02 notes](release-notes/v2.02.md).
 
 User page changes slide and fade over about 240 ms with coordinated panel resizing; the navigation bar does not slide sideways. Reduce Motion uses a short fade instead. Opening the card and file-drop selection are immediate, and departing pages cannot affect the newly active page's interaction state.
 

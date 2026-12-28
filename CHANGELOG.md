@@ -2,10 +2,10 @@
 
 All notable changes to NetStats will be documented in this file.
 
-## v2.02 (2.0.2) — Unreleased
+## v2.02 (2.0.2) — 2026-12-28
 
 - Pause weather shortcuts offline and during sleep. Wait for a stable network after waking and back off after failures to prevent repeated notifications.
-- Check for signed updates in About and opt into background checks and downloads. The disk image includes a bilingual first-launch guide.
+- Check for signed updates in About and opt into background checks and downloads. The universal ZIP includes the Developer ID-signed app with its Apple notarization ticket.
 - Pin the expanded screen-top card across page changes. Its collapsed handle gives way to the expanded card without an extra material strip.
 - Restore the Calendar settings window after the macOS access prompt.
 - Show used and allocated swap in the Device card and in Native and Terminal details. Explain the two values in Settings. Align the icons and labels in the Native detail rows.

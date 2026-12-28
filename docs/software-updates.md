@@ -2,7 +2,7 @@
 
 从首个带 Sparkle 的版本起，用户可以在 **设置 → 关于 → 检查更新** 查看新版并下载。自动检查默认关闭。用户也可以开启“自动检查更新”，再选择“自动下载更新，并在退出时安装”。两个选项由 Sparkle 存入用户偏好，并跨应用重启生效。只开启自动检查时，新版本由用户确认安装。
 
-首次升级到支持应用内更新的版本需手动下载安装。应用从 GitHub 的固定 HTTPS 地址读取签名清单。当前仓库的初始清单是已签名的空频道。首个可供更新的安装包发布后，维护者再替换清单。
+首次升级到支持应用内更新的版本需手动下载安装。应用从 GitHub 的固定 HTTPS 地址读取签名清单。每次发布后，维护者需要在 GitHub 下载验证成功后再更新清单。
 
 ## 密钥
 
@@ -11,18 +11,19 @@ NetStats 的 Sparkle EdDSA 私钥保存在发布者 Mac 的钥匙串，账户名
 ## 生成候选更新
 
 1. 递增 `CFBundleVersion`，核对应用版本、`npm/package.json` 的 `version` 和 `githubReleaseTag`、以及对应的发布说明。构建号须大于上一正式更新。
-2. 构建通用包及候选签名清单。若已有本机开发包正在使用，可以设置 `NETSTATS_BUILD_DIR` 和 `NETSTATS_DIST_DIR` 指向新的输出目录，两条命令保持同一组环境变量。
+2. 设置 `NETSTATS_CODESIGN_IDENTITY` 为正式 Developer ID Application 证书名称，使用 `NETSTATS_UNIVERSAL=1 NETSTATS_BUILD_DIR="$PWD/build/candidate" scripts/package_app.sh release` 构建通用版。通过 Apple 公证并装订票据。使用 Xcode 导出时，以公证通过后导出的应用为准。
+3. 将 `NETSTATS_BUILD_DIR` 指向包含最终公证版 `NetStats.app` 的目录。两个脚本使用相同的环境变量。以下示例将产物写入独立目录。
 
    ```sh
-   NETSTATS_UNIVERSAL=1 scripts/package_dmg.sh release
+   export NETSTATS_BUILD_DIR="$PWD/build/developer-id-v2.02/notarized"
+   export NETSTATS_DIST_DIR="$PWD/dist/v2.02"
+   scripts/package_zip.sh
    scripts/make_appcast.sh
    ```
 
-   默认产物为 `dist/NetStats-<应用版本>.dmg`、同名 SHA-256 文件及 `dist/appcast.xml`。签名工具会通过钥匙串读取 NetStats 密钥；完成签名后会用应用内公钥校验清单、镜像、下载链接、系统和应用版本。发行包重建后请重新签名。
-3. 发布正式 Git 标签、DMG 和 SHA-256 附件。核验从正式 GitHub Release 下载的 DMG 与候选文件一致，再将 **已验证的** `dist/appcast.xml` 原样提交至默认分支 `updates/appcast.xml`。已有用户读取这个固定清单：
+   产物包括 `NetStats-<应用版本>.zip`、同名 SHA-256 文件及 `appcast.xml`。脚本解压并验证双架构、签名和公证票据，随后通过钥匙串读取 NetStats 密钥，对清单和安装包签名，再用应用内公钥校验。重新打包后请重新生成清单。
+4. 发布正式 Git 标签、ZIP 和 SHA-256 附件。确认 GitHub Release 下载的 ZIP 与候选文件逐字节一致，再将 **已验证的** `$NETSTATS_DIST_DIR/appcast.xml` 原样提交至默认分支的 [updates/appcast.xml](https://raw.githubusercontent.com/autumncry/netstats/main/updates/appcast.xml)。
 
-   [正式更新清单](https://raw.githubusercontent.com/autumncry/netstats/main/updates/appcast.xml)
+5. 以旧构建在“关于”页检查更新，核对版本说明、确认下载和重启后的版本。已经公开的更新附件请保留原始字节。
 
-4. 以旧构建在“关于”页检查更新，核对版本说明、确认下载和重启后的版本。已经公开的更新附件请保留原始字节。
-
-要独立验证已发布的清单及下载包，使用 `swift scripts/verify_appcast.swift Resources/Info.plist appcast.xml vTAG NetStats-VERSION.dmg`。仅验证初始空频道时，省略最后两个参数。关于上游行为可参阅 [Sparkle 更新发布文档](https://sparkle-project.org/documentation/publishing/) 和 [自动更新配置](https://sparkle-project.org/documentation/customization/)。
+要独立验证已发布的清单及下载包，使用 `swift scripts/verify_appcast.swift Resources/Info.plist appcast.xml vTAG NetStats-VERSION.zip`。仅验证初始空频道时，省略最后两个参数。关于上游行为可参阅 [Sparkle 更新发布文档](https://sparkle-project.org/documentation/publishing/) 和 [自动更新配置](https://sparkle-project.org/documentation/customization/)。

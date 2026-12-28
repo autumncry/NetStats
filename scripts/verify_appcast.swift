@@ -56,7 +56,7 @@ func verify(appInfo: URL, feedURL: URL, tag: String?, archive: URL?) throws {
         return
     }
     guard let archive, let tag else { throw InvalidFeed(message: "Missing candidate archive or release tag") }
-    try require(archive.lastPathComponent == "NetStats-\(version).dmg", "Unexpected update filename")
+    try require(archive.lastPathComponent == "NetStats-\(version).zip", "Unexpected update filename")
     let ns = "http://www.andymatuschak.org/xml-namespaces/sparkle"
     guard items.count == 1, let item = items.first,
           let enclosure = item.elements(forName: "enclosure").first,
@@ -84,7 +84,7 @@ func verify(appInfo: URL, feedURL: URL, tag: String?, archive: URL?) throws {
 do {
     let args = Array(CommandLine.arguments.dropFirst())
     guard args.count == 2 || args.count == 4 else {
-        throw InvalidFeed(message: "Usage: swift scripts/verify_appcast.swift Info.plist appcast.xml [vTAG NetStats-VERSION.dmg]")
+        throw InvalidFeed(message: "Usage: swift scripts/verify_appcast.swift Info.plist appcast.xml [vTAG NetStats-VERSION.zip]")
     }
     try verify(appInfo: URL(fileURLWithPath: args[0]), feedURL: URL(fileURLWithPath: args[1]),
                tag: args.count == 4 ? args[2] : nil, archive: args.count == 4 ? URL(fileURLWithPath: args[3]) : nil)

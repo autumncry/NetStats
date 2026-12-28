@@ -17,9 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/autumncry/netstats/releases/download/v2.01/NetStats-2.0.1.dmg"><strong>Download v2.01</strong></a> ·
-  <a href="https://github.com/autumncry/netstats/releases/tag/v2.01">Release notes</a> ·
-  <a href="https://autumncry.github.io/netstats/">Website</a>
+  <a href="https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip"><strong>Download v2.02</strong></a> ·
+  <a href="https://github.com/autumncry/netstats/releases/tag/v2.02">Release notes</a> ·
+  <a href="https://netstats.ronnycao.com/">Website</a>
 </p>
 
 <p align="center">
@@ -33,25 +33,16 @@ Check network and device activity, glance at your calendar and weather, find som
 
 ## Installation
 
-The source branch prepares **v2.02 (not released yet)** with animated two-finger paging, automatic top-bar fallback, launch at login, About, and redesigned Terminal details. [Changes and previews](docs/release-notes/v2.02.md). The download below is the published v2.01 release.
+**v2.02** adds a pinnable top card, two-finger paging, a top bar for displays without a notch, launch at login, and in-app updates. [Changes and previews](docs/release-notes/v2.02.md)
 
-**[Download NetStats-2.0.1.dmg](https://github.com/autumncry/netstats/releases/download/v2.01/NetStats-2.0.1.dmg)** · macOS 14+ · Apple Silicon / Intel
+**[Download NetStats-2.0.2.zip](https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip)** · macOS 14+ · Apple Silicon / Intel
 
 When upgrading, quit the old version first. Replacing the app preserves existing settings and local history.
 
-1. Open the DMG and drag **NetStats.app** into **Applications**.
+1. Unzip the archive and drag **NetStats.app** into **Applications**.
 2. Launch NetStats from Applications, then click its menu-bar item.
 
-**First launch.** If macOS cannot verify the developer, check the DMG against the [release checksum](https://github.com/autumncry/netstats/releases/download/v2.01/NetStats-2.0.1.dmg.sha256). Once you trust the download, use **System Settings → Privacy & Security → Open Anyway**.
-
-Alternatively, after copying the verified app into Applications, run these commands for that copy:
-
-```sh
-xattr -dr com.apple.quarantine "/Applications/NetStats.app"
-open "/Applications/NetStats.app"
-```
-
-This removes the downloaded app’s quarantine attribute. Stop if the checksum fails or macOS reports malware. The [first-launch guide](docs/first-launch.txt) also ships in new disk images for offline use.
+The app in the ZIP is signed with Developer ID and notarized by Apple. [SHA-256 checksum](https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip.sha256) · [First-launch guide](docs/first-launch.txt)
 
 **Subsequent updates.** After manually installing a build with the updater, use **Settings → About → Check for Updates**. You can opt into automatic checks and allow verified updates to download in the background and install when you quit. Both options start off. Installations of v2.01 need one manual upgrade.
 
@@ -101,7 +92,7 @@ Some devices or drivers do not expose a usable reading. NetStats marks it unavai
 <details>
 <summary><strong>Can I install it with Homebrew or npm?</strong></summary>
 
-Use the DMG above for now. The separate Homebrew tap has not been updated to v2.01, and the npm package has not been published.
+Use the ZIP above. Homebrew and npm releases are managed separately.
 
 </details>
 

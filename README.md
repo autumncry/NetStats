@@ -17,9 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/autumncry/netstats/releases/download/v2.01/NetStats-2.0.1.dmg"><strong>下载 v2.01</strong></a> ·
-  <a href="https://github.com/autumncry/netstats/releases/tag/v2.01">更新说明</a> ·
-  <a href="https://autumncry.github.io/netstats/">项目网站</a>
+  <a href="https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip"><strong>下载 v2.02</strong></a> ·
+  <a href="https://github.com/autumncry/netstats/releases/tag/v2.02">更新说明</a> ·
+  <a href="https://netstats.ronnycao.com/">项目网站</a>
 </p>
 
 <p align="center">
@@ -33,25 +33,16 @@
 
 ## 安装
 
-源码分支已准备 **v2.02（待发布）**：新增双指切页与动画、自动顶栏适配、登录自启和关于页，并重设计 Terminal 详情。[查看更新与预览](docs/release-notes/v2.02.md)。下方下载仍为已发布的 v2.01。
+**v2.02** 支持固定屏顶卡片、双指切页、登录自启和应用内更新。没有刘海的屏幕也能使用顶栏入口。[查看更新与预览](docs/release-notes/v2.02.md)
 
-**[下载 NetStats-2.0.1.dmg](https://github.com/autumncry/netstats/releases/download/v2.01/NetStats-2.0.1.dmg)** · macOS 14+ · Apple Silicon / Intel
+**[下载 NetStats-2.0.2.zip](https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip)** · macOS 14+ · Apple Silicon / Intel
 
 升级前请先退出旧版 NetStats；替换应用会保留原有设置和本机历史。
 
-1. 打开 DMG，将 **NetStats.app** 拖入 **Applications（应用程序）**。
+1. 双击 ZIP 解压，将 **NetStats.app** 拖入 **Applications（应用程序）**。
 2. 从应用程序打开 NetStats，点击菜单栏图标开始使用。
 
-**首次打开。** 如果 macOS 提示“无法验证开发者”，先核对官方发布页提供的 [DMG 校验文件](https://github.com/autumncry/netstats/releases/download/v2.01/NetStats-2.0.1.dmg.sha256)。确认来源后，前往 **系统设置 → 隐私与安全性 → 仍要打开**。
-
-也可以在将应用复制到“应用程序”后，手动对这个已核验的副本执行：
-
-```sh
-xattr -dr com.apple.quarantine "/Applications/NetStats.app"
-open "/Applications/NetStats.app"
-```
-
-这条命令会移除该应用包的下载隔离标记。若校验失败或系统报告恶意软件，请停止安装。完整步骤见[首次安装指南](docs/first-launch.txt)，新版 DMG 中也有离线副本。
+压缩包中的应用已使用 Developer ID 签名并通过 Apple 公证。[SHA-256 校验文件](https://github.com/autumncry/netstats/releases/download/v2.02/NetStats-2.0.2.zip.sha256) · [首次安装指南](docs/first-launch.txt)
 
 **后续更新。** 首次手动安装含更新器的版本后，进入 **设置 → 关于 → 检查更新**。你可以选择自动检查，或进一步允许后台下载经签名验证的更新并在退出时安装。这些选项默认关闭。v2.01 需要手动升级一次。
 
@@ -101,7 +92,7 @@ open "/Applications/NetStats.app"
 <details>
 <summary><strong>可以用 Homebrew 或 npm 安装吗？</strong></summary>
 
-目前请使用上方 DMG。独立 Homebrew tap 尚未同步 v2.01，npm 包尚未发布。
+请使用上方 ZIP 安装。Homebrew 和 npm 通过独立渠道发布。
 
 </details>
 

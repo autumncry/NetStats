@@ -9,9 +9,9 @@ const { spawn } = require("node:child_process");
 const pkg = require("../package.json");
 const owner = "autumncry";
 const repo = "netstats";
-const dmgName = `NetStats-${pkg.version}.dmg`;
+const archiveName = `NetStats-${pkg.version}.zip`;
 const releaseTag = pkg.githubReleaseTag || `v${pkg.version}`;
-const dmgURL = `https://github.com/${owner}/${repo}/releases/download/${releaseTag}/${dmgName}`;
+const archiveURL = `https://github.com/${owner}/${repo}/releases/download/${releaseTag}/${archiveName}`;
 
 const command = process.argv[2] || "help";
 
@@ -35,13 +35,13 @@ async function install() {
     throw new Error("NetStats only supports macOS.");
   }
 
-  const target = path.join(os.tmpdir(), dmgName);
-  console.log(`Downloading ${dmgName}...`);
-  await download(dmgURL, target);
+  const target = path.join(os.tmpdir(), archiveName);
+  console.log(`Downloading ${archiveName}...`);
+  await download(archiveURL, target);
 
   console.log(`Opening ${target}`);
   await run("open", [target]);
-  console.log("Drag NetStats.app to Applications when the DMG window opens.");
+  console.log("Drag NetStats.app to Applications after unzipping the archive.");
 }
 
 function printHelp() {
@@ -51,7 +51,7 @@ Usage:
   npx @autumncry/netstats install
 
 Commands:
-  install      Download and open the latest NetStats DMG
+  install      Download and open the latest NetStats ZIP
   version      Print this npm package version
   help         Show this help
 `);
