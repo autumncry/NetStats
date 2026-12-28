@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import Darwin
 import Foundation
+import Network
 
 struct WeatherSnapshot: Codable, Equatable, Sendable {
     let location: String
@@ -89,6 +90,19 @@ enum WeatherCachePolicy {
         guard let cachedAt else { return false }
         let age = now.timeIntervalSince(cachedAt)
         return age >= 0 && age < interval
+    }
+}
+
+enum WeatherNetworkState {
+    case checking, offline, online
+
+    static func pathUpdates() -> AsyncStream<Bool> {
+        AsyncStream { stream in
+            let monitor = NWPathMonitor()
+            monitor.pathUpdateHandler = { path in stream.yield(path.status == .satisfied) }
+            stream.onTermination = { _ in monitor.cancel() }
+            monitor.start(queue: .main)
+        }
     }
 }
 
@@ -282,6 +296,7 @@ final class WeatherStore: ObservableObject {
             isConfigured = false
             defaults.removeObject(forKey: Self.verifiedKey)
             cancelRefresh()
+            resetBackoff()
             error = nil
         }
     }
@@ -290,8 +305,9 @@ final class WeatherStore: ObservableObject {
     @Published private(set) var isRefreshing = false
     @Published private(set) var isConfigured = false
     @Published private(set) var error: WeatherBridgeError?
+    @Published private(set) var networkState: WeatherNetworkState = .checking
 
-    var canRefresh: Bool { enabled && isConfigured && !isRefreshing }
+    var canRefresh: Bool { enabled && isConfigured && !isRefreshing && networkState == .online }
 
     private static let nameKey = "hub.weather.shortcutName"
     private static let verifiedKey = "hub.weather.verifiedShortcut"
@@ -301,6 +317,15 @@ final class WeatherStore: ObservableObject {
     private let bridgeArguments: (String, URL) -> [String]
     private let shortcutPreflight: ((String) async throws -> Bool)?
     private let runner = WeatherCommandRunner()
+    private let now: () -> Date
+    private let pathUpdates: () -> AsyncStream<Bool>
+    private let workspace: NotificationCenter
+    private let settlingTime: Duration
+    private var pathTask: Task<Void, Never>?
+    private var sleepObservers: [NSObjectProtocol] = []
+    private var settlingTask: Task<Void, Never>?
+    private var failedAt: Date?
+    private var retryDelay: TimeInterval = 0
     private var enabled = false
     private var started = false
     private var timer: Timer?
@@ -310,8 +335,16 @@ final class WeatherStore: ObservableObject {
     init(defaults: UserDefaults = .standard, cacheURL: URL? = nil,
          bridgeExecutableURL: URL = URL(fileURLWithPath: "/usr/bin/shortcuts"),
          bridgeArguments: ((String, URL) -> [String])? = nil,
-         shortcutPreflight: ((String) async throws -> Bool)? = nil) {
+         shortcutPreflight: ((String) async throws -> Bool)? = nil,
+         now: @escaping () -> Date = Date.init,
+         pathUpdates: @escaping () -> AsyncStream<Bool> = WeatherNetworkState.pathUpdates,
+         workspace: NotificationCenter = NSWorkspace.shared.notificationCenter,
+         settlingTime: Duration = .seconds(5)) {
         self.defaults = defaults
+        self.now = now
+        self.pathUpdates = pathUpdates
+        self.workspace = workspace
+        self.settlingTime = settlingTime
         self.bridgeExecutableURL = bridgeExecutableURL
         self.shortcutPreflight = shortcutPreflight
         self.bridgeArguments = bridgeArguments ?? { name, output in
@@ -333,40 +366,102 @@ final class WeatherStore: ObservableObject {
     func start() {
         guard !started else { return }
         started = true
-        timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
-            Task { @MainActor in await self?.refresh() }
-        }
-        if let timer { RunLoop.main.add(timer, forMode: .common) }
-        if enabled && isConfigured { task = Task { [weak self] in await self?.refresh() } }
+        sleepObservers = [
+            workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.suspendRefresh() }
+            },
+            workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.monitorNetwork() }
+            }
+        ]
+        monitorNetwork()
     }
 
     func stop() {
         started = false
+        for observer in sleepObservers { workspace.removeObserver(observer) }
+        sleepObservers.removeAll()
+        suspendRefresh()
+    }
+
+    private func monitorNetwork() {
+        // A timer overdue during sleep can fire before Wi-Fi comes back. Discard
+        // the previous path and require a fresh report from a new monitor.
+        suspendRefresh()
+        let paths = pathUpdates()
+        pathTask = Task { [weak self] in
+            var lastPath: Bool?
+            for await available in paths {
+                guard !Task.isCancelled, let self else { return }
+                if lastPath != available { pathChanged(available) }
+                lastPath = available
+            }
+        }
+        timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.scheduleRefresh() }
+        }
+        if let timer { RunLoop.main.add(timer, forMode: .common) }
+    }
+
+    private func suspendRefresh() {
+        pathTask?.cancel()
+        pathTask = nil
+        settlingTask?.cancel()
+        settlingTask = nil
+        networkState = .checking
         timer?.invalidate()
         timer = nil
-        cancelRefresh()
+        cancelRefresh(interrupted: started)
+    }
+
+    private func pathChanged(_ available: Bool) {
+        settlingTask?.cancel()
+        networkState = available ? .checking : .offline
+        guard available else {
+            cancelRefresh(interrupted: true)
+            return
+        }
+        settlingTask = Task { [weak self, settlingTime] in
+            do { try await Task.sleep(for: settlingTime) } catch { return }
+            guard let self, !Task.isCancelled else { return }
+            networkState = .online
+            scheduleRefresh()
+        }
+    }
+
+    private func scheduleRefresh() {
+        guard started, canRefresh else { return }
+        task = Task { [weak self] in
+            guard let self, started, !Task.isCancelled else { return }
+            await refresh()
+        }
     }
 
     func setEnabled(_ value: Bool) {
         guard enabled != value else { return }
         enabled = value
         if !value { cancelRefresh() }
-        else if started && isConfigured { task = Task { [weak self] in await self?.refresh() } }
+        else { scheduleRefresh() }
     }
 
     func refresh(force: Bool = false) async {
-        guard enabled, isConfigured, !isRefreshing,
-              force || !WeatherCachePolicy.isFresh(cachedAt: cachedAt) else { return }
+        guard canRefresh else { return }
+        if !force {
+            let date = now()
+            guard !WeatherCachePolicy.isFresh(cachedAt: cachedAt, now: date) else { return }
+            if let failedAt, (0..<retryDelay).contains(date.timeIntervalSince(failedAt)) { return }
+        }
         await runBridge(explicitTest: false)
     }
 
     func testConnection() async {
-        guard !isRefreshing else { return }
+        guard !isRefreshing, networkState == .online else { return }
         await runBridge(explicitTest: true)
     }
 
     func clearConnection() {
         cancelRefresh()
+        resetBackoff()
         isConfigured = false
         snapshot = nil
         cachedAt = nil
@@ -420,15 +515,17 @@ final class WeatherStore: ObservableObject {
             if let text = String(data: output, encoding: .utf8), text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 throw WeatherBridgeError.noOutput
             }
-            let weather = try WeatherSnapshot.parse(output)
-            guard weather.updatedAt <= Date().addingTimeInterval(10 * 60) else { throw WeatherBridgeError.invalidOutput }
+            let receivedAt = now()
+            let weather = try WeatherSnapshot.parse(output, receivedAt: receivedAt)
+            guard weather.updatedAt <= receivedAt.addingTimeInterval(10 * 60) else { throw WeatherBridgeError.invalidOutput }
+            resetBackoff()
             snapshot = weather
-            cachedAt = Date()
+            cachedAt = receivedAt
             if explicitTest {
                 isConfigured = true
                 defaults.set(shortcutName, forKey: Self.verifiedKey)
             }
-            let cache = WeatherCache(shortcutName: shortcutName, snapshot: weather, cachedAt: cachedAt!)
+            let cache = WeatherCache(shortcutName: shortcutName, snapshot: weather, cachedAt: receivedAt)
             do {
                 try FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try JSONEncoder().encode(cache).write(to: cacheURL, options: .atomic)
@@ -437,11 +534,29 @@ final class WeatherStore: ObservableObject {
             }
         } catch {
             guard generation == token else { return }
-            self.error = (error as? WeatherBridgeError) ?? .invalidOutput
+            let failure = (error as? WeatherBridgeError) ?? .invalidOutput
+            guard failure != .cancelled, failure != .busy else { return }
+            self.error = failure
+            recordFailure()
         }
     }
 
-    private func cancelRefresh() {
+    // A usable route doesn't guarantee Internet or Apple Weather access.
+    // Back off independently of the timestamp of the last good sample.
+    private func recordFailure() {
+        failedAt = now()
+        retryDelay = min(max(WeatherCachePolicy.interval, retryDelay * 2), 60 * 60)
+    }
+
+    private func resetBackoff() {
+        failedAt = nil
+        retryDelay = 0
+    }
+
+    private func cancelRefresh(interrupted: Bool = false) {
+        // The system may already have started the shortcut before the path
+        // dropped. A reconnect must not immediately launch another copy.
+        if interrupted && isRefreshing && isConfigured { recordFailure() }
         generation = UUID()
         task?.cancel()
         task = nil

@@ -40,15 +40,12 @@ struct WeatherFeatureView: View {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "cloud.sun").font(.system(size: 26, weight: .light)).foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(weatherText("连接你的 Apple 天气", "Connect Apple Weather", language))
+                        Text(store.isConfigured ? weatherText("Apple 天气", "Apple Weather", language)
+                                                : weatherText("连接你的 Apple 天气", "Connect Apple Weather", language))
                             .font(.system(size: 13, weight: .medium))
-                        Text(weatherText("在设置中配置天气快捷指令并测试连接。", "Configure a weather shortcut in Settings, then test the connection.", language))
+                        Text(emptyStatus)
                             .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         if store.isRefreshing { ProgressView().controlSize(.small) }
-                        else if store.error != nil {
-                            Text(weatherText("连接未成功，请检查快捷指令输出。", "Connection failed. Check the shortcut output.", language))
-                                .font(.system(size: 10)).foregroundStyle(.orange)
-                        }
                         if store.isConfigured {
                             Button(weatherText("立即刷新", "Refresh now", language)) { Task { await store.refresh(force: true) } }
                                 .font(.system(size: 10)).buttonStyle(.plain).disabled(!store.canRefresh)
@@ -61,11 +58,37 @@ struct WeatherFeatureView: View {
         .accessibilityElement(children: .contain)
     }
 
+    private var emptyStatus: String {
+        if store.networkState == .online, store.error != nil {
+            return weatherText("未能获取天气，可在设置中查看原因。", "Couldn’t get weather. See Settings for details.", language)
+        }
+        guard store.isConfigured else {
+            return weatherText("在设置中配置天气快捷指令并测试连接。", "Configure a weather shortcut in Settings, then test the connection.", language)
+        }
+        switch store.networkState {
+        case .offline:
+            return weatherText("未联网，已暂停刷新。", "Offline. Updates are paused.", language)
+        case .checking:
+            return weatherText("正在检查网络…", "Checking network…", language)
+        case .online:
+            return store.isRefreshing ? weatherText("正在获取天气…", "Getting weather…", language)
+                                      : weatherText("暂无天气数据", "No weather data yet", language)
+        }
+    }
+
     private func status(_ weather: WeatherSnapshot) -> String {
+        let time = weather.updatedAt.formatted(date: .omitted, time: .shortened)
+        switch store.networkState {
+        case .offline:
+            return weatherText("离线 · 上次更新 \(time)", "Offline · Last updated \(time)", language)
+        case .checking:
+            return weatherText("正在检查网络 · 上次更新 \(time)", "Checking network · Last updated \(time)", language)
+        case .online:
+            break
+        }
         if !store.isConfigured {
             return weatherText("上次结果 · 请到设置中重新测试连接", "Previous result · Test the connection again in Settings", language)
         }
-        let time = weather.updatedAt.formatted(date: .omitted, time: .shortened)
         if store.error != nil {
             return weatherText("未能更新 · 上次 \(time)", "Update failed · Last data \(time)", language)
         }
@@ -110,14 +133,20 @@ struct WeatherSettingsView: View {
                 Button(tr("3. 测试连接", "3. Test connection")) {
                     editingName = false
                     Task { await store.testConnection() }
-                }.disabled(store.isRefreshing || store.shortcutName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }.disabled(store.networkState != .online || store.isRefreshing ||
+                           store.shortcutName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 if store.isRefreshing {
                     ProgressView().controlSize(.small)
                     Text(tr("正在查找并运行快捷指令…", "Finding and running the shortcut…"))
                         .foregroundStyle(.secondary)
                 }
             }
-            if let error = store.error {
+            if store.networkState == .offline {
+                Label(tr("未联网，天气刷新和连接测试已暂停。", "Offline. Weather updates and connection tests are paused."),
+                      systemImage: "wifi.slash").foregroundStyle(.secondary)
+            } else if store.networkState == .checking {
+                Text(tr("正在检查网络…", "Checking network…")).foregroundStyle(.secondary)
+            } else if let error = store.error {
                 Label(errorMessage(error), systemImage: "exclamationmark.circle")
                     .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             } else if store.isConfigured, let weather = store.snapshot {
